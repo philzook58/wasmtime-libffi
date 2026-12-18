@@ -1,5 +1,7 @@
 # wasmtime-libffi
 
+This is vibe-coded obviously. Your mileage may vary
+
 Expose a native C function to Wasm using its existing `ctypes` signature. The
 bridge prepares the call once with libffi. The native callback then calls the
 C function directly on each invocation.
