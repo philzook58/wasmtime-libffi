@@ -1,0 +1,31 @@
+[build-system]
+requires = ["scikit-build-core>=0.11"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "wasmtime-libffi"
+version = "0.1.0"
+description = "Bind native C functions as Wasmtime imports using libffi"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["wasmtime>=47,<48"]
+
+[project.optional-dependencies]
+test = ["z3-solver>=5.5.0"]
+
+[tool.scikit-build]
+wheel.py-api = "py3"
+
+[tool.cibuildwheel]
+build = "cp312-*"
+skip = "*-musllinux*"
+test-extras = ["test"]
+test-command = 'python -m unittest discover -s "{project}/tests"'
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
+before-all = "dnf install -y libffi-devel"
+
+[tool.cibuildwheel.macos.environment]
+MACOSX_DEPLOYMENT_TARGET = "15.0"
