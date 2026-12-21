@@ -47,6 +47,17 @@ lifetime. Strings, variadic calls, structs by value, callbacks and translation
 from Wasm memory offsets are outside the current interface. The adapter also
 skips Python-side `ctypes` conversions and `errcheck` hooks.
 
+## Call the CPython C API
+
+Run `python examples/cpython_tuple.py` to have Wasm fetch the first object from
+a live Python tuple. The [example](examples/cpython_tuple.py) uses `bind` with
+symbols from `ctypes.pythonapi` and gets back the same object by identity.
+
+The trusted guest attaches the current thread with `PyGILState_Ensure`, reads
+the tuple, and calls `PyGILState_Release`. The host keeps the tuple alive while
+it turns the borrowed result into a Python reference. This example runs in the
+main CPython interpreter with a default store and synchronous execution.
+
 ## Build and measure
 
 Install the libffi development headers and a C compiler to build the wheel.
