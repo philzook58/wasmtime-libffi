@@ -1,5 +1,6 @@
 from pathlib import Path
 import runpy
+import struct
 import sys
 import unittest
 
@@ -30,3 +31,18 @@ class CPythonAPI(unittest.TestCase):
             with self.assertRaisesRegex(IndexError, "pop from empty list"):
                 call([marker].pop, 2)
             self.assertIs(call([marker].pop), marker)
+
+    def test_call_with_one_arg_and_read_wasm_memory(self):
+        instantiate = runpy.run_path(str(EXAMPLES / "pytorch_tensor.py"))["instantiate"]
+
+        with wasmtime.Store() as store:
+            exports, call_and_read = instantiate(store)
+            exports["memory"].write(store, struct.pack("<f", 3.5), 8)
+            marker = object()
+            items = []
+
+            self.assertEqual(call_and_read(items.append, marker, 8), 3.5)
+            self.assertEqual(items, [marker])
+            with self.assertRaises(TypeError):
+                call_and_read(items.pop, marker, 8)
+            self.assertEqual(call_and_read(items.append, marker, 8), 3.5)

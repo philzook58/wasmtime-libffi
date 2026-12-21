@@ -65,13 +65,14 @@ array and runs NumPy's native implementation in the host process. The
 1,000 calls with the same method called from Python. It excludes Wasm module
 setup and NumPy array allocation from the timings.
 
-## Share a PyTorch tensor with Wasm
+## Call PyTorch on a Wasm-backed tensor
 
 With PyTorch installed, run `python examples/pytorch_tensor.py`. The
 [example](examples/pytorch_tensor.py) creates a CPU tensor view over fixed-size
-Wasmtime memory with `torch.frombuffer`. An in-place PyTorch operation and a
-Wasm kernel update the same bytes. The store owns the memory and stays alive
-until the tensor view is released.
+Wasmtime memory with `torch.frombuffer`. The guest calls the native bound
+`tensor.add_` method through a libffi import of `PyObject_CallOneArg`, then
+reads the changed value with `f32.load` before returning to the host. The
+store owns the memory and stays alive until the tensor view is released.
 
 Use `--device cuda` to run the PyTorch operation on a CUDA GPU and copy the
 result back into the Wasm-backed tensor before the next kernel call.
