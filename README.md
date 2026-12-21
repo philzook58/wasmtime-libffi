@@ -58,6 +58,13 @@ the tuple, and calls `PyGILState_Release`. The host keeps the tuple alive while
 it turns the borrowed result into a Python reference. This example runs in the
 main CPython interpreter with a default store and synchronous execution.
 
+With NumPy installed, run `python examples/numpy_argmax.py` to call a bound
+`ndarray.argmax` method via `PyObject_CallNoArgs`. The method uses the live
+array and runs NumPy's native implementation in the host process. The
+[example](examples/numpy_argmax.py) compares individual calls and batches of
+1,000 calls with the same method called from Python. It excludes Wasm module
+setup and NumPy array allocation from the timings.
+
 ## Build and measure
 
 Install the libffi development headers and a C compiler to build the wheel.
