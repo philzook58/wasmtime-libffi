@@ -47,6 +47,36 @@ lifetime. Strings, variadic calls, structs by value, callbacks and translation
 from Wasm memory offsets are outside the current interface. The adapter also
 skips Python-side `ctypes` conversions and `errcheck` hooks.
 
+## Call the CPython C API
+
+Run `python examples/cpython_tuple.py` to have Wasm fetch the first object from
+a live Python tuple. The [example](examples/cpython_tuple.py) uses `bind` with
+symbols from `ctypes.pythonapi` and gets back the same object by identity.
+
+The trusted guest attaches the current thread with `PyGILState_Ensure`, reads
+the tuple, and calls `PyGILState_Release`. The host keeps the tuple alive while
+it turns the borrowed result into a Python reference. This example runs in the
+main CPython interpreter with a default store and synchronous execution.
+
+With NumPy installed, run `python examples/numpy_argmax.py` to call a bound
+`ndarray.argmax` method via `PyObject_CallNoArgs`. The method uses the live
+array and runs NumPy's native implementation in the host process. The
+[example](examples/numpy_argmax.py) compares individual calls and batches of
+1,000 calls with the same method called from Python. It excludes Wasm module
+setup and NumPy array allocation from the timings.
+
+## Call PyTorch on a Wasm-backed tensor
+
+With PyTorch installed, run `python examples/pytorch_tensor.py`. The
+[example](examples/pytorch_tensor.py) creates a CPU tensor view over fixed-size
+Wasmtime memory with `torch.frombuffer`. The guest calls the native bound
+`tensor.add_` method through a libffi import of `PyObject_CallOneArg`, then
+reads the changed value with `f32.load` before returning to the host. The
+store owns the memory and stays alive until the tensor view is released.
+
+Use `--device cuda` to run the PyTorch operation on a CUDA GPU and copy the
+result back into the Wasm-backed tensor before the next kernel call.
+
 ## Build and measure
 
 Install the libffi development headers and a C compiler to build the wheel.
